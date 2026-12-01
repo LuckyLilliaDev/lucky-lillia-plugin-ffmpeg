@@ -1,6 +1,6 @@
 {
   "name": "@luckylillia-dev/plugin-ffmpeg",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "description": "为 LuckyLillia 提供可选的音视频转码、媒体信息和缩略图服务",
   "author": "LuckyLilliaDev",
   "type": "module",
@@ -15,8 +15,10 @@
   },
   "files": [
     "lib",
-    "native",
-    "README.md"
+    "README.md",
+    "native/platform.cjs",
+    "native/loader.cjs",
+    "native/licenses"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -51,7 +53,7 @@
   },
   "publishConfig": {
     "access": "public",
-    "registry": "https://registry.npmjs.org"
+    "registry": "https://registry.npmjs.org/"
   },
   "llbot": {
     "title": {
@@ -71,6 +73,43 @@
       "labels": {
         "ffmpeg": "FFmpeg 媒体服务"
       }
+    },
+    "native": {
+      "registry": "https://registry.npmjs.org/",
+      "targets": {
+        "win32-x64": {
+          "package": "@luckylillia-dev/plugin-ffmpeg-win32-x64",
+          "directory": "win-x64"
+        },
+        "darwin-arm64": {
+          "package": "@luckylillia-dev/plugin-ffmpeg-darwin-arm64",
+          "directory": "macos-arm64"
+        },
+        "linux-x64-glibc": {
+          "package": "@luckylillia-dev/plugin-ffmpeg-linux-x64-glibc",
+          "directory": "linux-glibc-x64"
+        },
+        "linux-arm64-glibc": {
+          "package": "@luckylillia-dev/plugin-ffmpeg-linux-arm64-glibc",
+          "directory": "linux-glibc-arm64"
+        },
+        "linux-x64-musl": {
+          "package": "@luckylillia-dev/plugin-ffmpeg-linux-x64-musl",
+          "directory": "linux-musl-x64"
+        },
+        "linux-arm64-musl": {
+          "package": "@luckylillia-dev/plugin-ffmpeg-linux-arm64-musl",
+          "directory": "linux-musl-arm64"
+        }
+      }
     }
+  },
+  "optionalDependencies": {
+    "@luckylillia-dev/plugin-ffmpeg-win32-x64": "1.1.4",
+    "@luckylillia-dev/plugin-ffmpeg-darwin-arm64": "1.1.4",
+    "@luckylillia-dev/plugin-ffmpeg-linux-x64-glibc": "1.1.4",
+    "@luckylillia-dev/plugin-ffmpeg-linux-arm64-glibc": "1.1.4",
+    "@luckylillia-dev/plugin-ffmpeg-linux-x64-musl": "1.1.4",
+    "@luckylillia-dev/plugin-ffmpeg-linux-arm64-musl": "1.1.4"
   }
 }

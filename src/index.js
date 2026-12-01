@@ -7,7 +7,11 @@ export const name = 'ffmpeg'
 /** @param {import('@luckylillia-dev/plugin-sdk').Context} ctx */
 export function apply(ctx) {
   const require = createRequire(import.meta.url)
-  const nativeRoot = fileURLToPath(new URL('../native/', import.meta.url))
+  const pluginRoot = fileURLToPath(new URL('../', import.meta.url))
+  const bundledRoot = fileURLToPath(new URL('../native/', import.meta.url))
+  const selectorPath = require.resolve('../native/platform.cjs')
+  delete require.cache[selectorPath]
+  const nativeRoot = require(selectorPath).resolveNativeRoot(pluginRoot, bundledRoot)
   const loaderPath = require.resolve('../native/loader.cjs')
   // A package update can replace this private JS loader as well as the binary.
   delete require.cache[loaderPath]

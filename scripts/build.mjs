@@ -26,3 +26,6 @@ mkdirSync(path.join(root, 'lib'), { recursive: true })
 mkdirSync(path.join(root, 'output'), { recursive: true })
 for (const file of ['index.js', 'index.d.ts']) copyFileSync(path.join(root, 'src', file), path.join(root, 'lib', file))
 console.log('Built optional FFmpeg plugin; all six native artifacts and source hashes verified.')
+
+const { stagePlatformPackages } = await import('./platform-packages.mjs')
+stagePlatformPackages()
