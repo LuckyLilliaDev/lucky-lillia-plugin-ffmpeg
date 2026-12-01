@@ -1,3 +1,4 @@
+import { platformPackages } from '../native/platform.cjs'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -8,6 +9,7 @@ import path from 'node:path'
 const root = path.resolve(import.meta.dirname, '..')
 const output = path.resolve(process.argv[2] || path.join(root, 'output/distribution'))
 const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'))
+assert.equal(pkg.llbot?.native, undefined, 'No custom native package metadata is needed')
 const records = JSON.parse(readFileSync(path.join(output, 'platform-packages.json'), 'utf8'))
 const main = pkg.name.replace(/^@/, '').replace('/', '-') + '-' + pkg.version + '.tgz'
 const scratch = mkdtempSync(path.join(tmpdir(), 'split-native-test-'))
@@ -20,7 +22,7 @@ try {
   const bundled = path.join(installed, nt ? 'native/production' : 'native')
   const current = selector.platformKey()
   assert.throws(() => selector.resolveNativeRoot(installed, bundled), /缺少/)
-  for (const [key, target] of Object.entries(pkg.llbot.native.targets)) {
+  for (const [key, target] of Object.entries(platformPackages(pkg))) {
     const record = records.find(record => record.name === target.package)
     assert.ok(record)
     const parent = path.join(installed, 'node_modules', path.dirname(target.package))

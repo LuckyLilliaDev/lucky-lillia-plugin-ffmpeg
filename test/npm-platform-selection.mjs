@@ -1,3 +1,4 @@
+import { platformPackages } from '../native/platform.cjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -9,6 +10,7 @@ import path from 'node:path'
 const root = path.resolve(import.meta.dirname, '..')
 const output = path.resolve(process.argv[2] || path.join(root, 'output/distribution'))
 const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'))
+assert.equal(pkg.llbot?.native, undefined, 'No custom native package metadata is needed')
 const records = JSON.parse(readFileSync(path.join(output, 'platform-packages.json'), 'utf8'))
 const scratch = mkdtempSync(path.join(tmpdir(), 'npm-platform-test-'))
 let base, selected
@@ -22,7 +24,7 @@ const server = createServer((request, response) => {
     response.end(readFileSync(path.join(output, record.filename)))
     return
   }
-  const key = Object.keys(pkg.llbot.native.targets).find(key => pkg.llbot.native.targets[key].package === record.name)
+  const key = Object.keys(platformPackages(pkg)).find(key => platformPackages(pkg)[key].package === record.name)
   const [os, cpu, libc] = key.split('-')
   const version = { name: record.name, version: record.version, os: [os], cpu: [cpu], ...(libc ? { libc: [libc] } : {}),
     dist: { tarball: base + record.filename, integrity: record.integrity } }
@@ -32,7 +34,7 @@ const server = createServer((request, response) => {
 try {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   base = `http://127.0.0.1:${server.address().port}/`
-  for (const key of Object.keys(pkg.llbot.native.targets)) {
+  for (const key of Object.keys(platformPackages(pkg))) {
     const directory = path.join(scratch, key)
     mkdirSync(directory)
     writeFileSync(path.join(directory, 'package.json'), JSON.stringify({ name: 'platform-selection-test', version: '1.0.0', private: true, optionalDependencies: pkg.optionalDependencies }))
@@ -40,7 +42,7 @@ try {
     const globalconfig = path.join(directory, 'global-npmrc')
     writeFileSync(userconfig, ''); writeFileSync(globalconfig, '')
     const [os, cpu, libc] = key.split('-')
-    selected = pkg.llbot.native.targets[key].package
+    selected = platformPackages(pkg)[key].package
     downloads.length = 0
     const cli = process.env.npm_execpath || (process.platform === 'win32' ? path.join(path.dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js') : undefined)
     const args = ['install', '--ignore-scripts', '--audit=false', '--fund=false', '--registry=' + base,

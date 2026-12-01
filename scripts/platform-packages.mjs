@@ -11,6 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const json = file => JSON.parse(readFileSync(file, 'utf8'))
 const write = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n')
 const require = createRequire(import.meta.url)
+export const { platformPackages } = require('../native/platform.cjs')
 const hash = file => 'sha512-' + createHash('sha512').update(readFileSync(file)).digest('base64')
 export const registry = 'https://registry.npmjs.org/'
 
@@ -36,7 +37,7 @@ export function stagePlatformPackages() {
     assert.equal(require('node:fs').realpathSync(destination), destination)
     rmSync(destination, { recursive: true, force: true })
   }
-  for (const [key, target] of Object.entries(pkg.llbot.native.targets)) {
+  for (const [key, target] of Object.entries(platformPackages(pkg))) {
     assert.equal(target.package, pkg.name + '-' + key)
     assert.equal(pkg.optionalDependencies[target.package], pkg.version)
     assert.match(target.directory, /^[a-z0-9-]+$/)
@@ -71,7 +72,7 @@ export function stagePlatformPackages() {
 
 export function verifyPlatforms(output, pkg = json(path.join(root, 'package.json'))) {
   const records = json(path.join(output, 'platform-packages.json'))
-  assert.deepEqual(records.map(r => r.name).sort(), Object.values(pkg.llbot.native.targets).map(t => t.package).sort())
+  assert.deepEqual(records.map(r => r.name).sort(), Object.values(platformPackages(pkg)).map(t => t.package).sort())
   for (const record of records) {
     assert.equal(record.version, pkg.version)
     assert.equal(record.filename, record.name.replace(/^@/, '').replace('/', '-') + '-' + pkg.version + '.tgz')
@@ -85,7 +86,7 @@ export function verifyPlatforms(output, pkg = json(path.join(root, 'package.json
       execFileSync('tar', ['-xzf', file, '-C', scratch])
       const packed = path.join(scratch, 'package')
       const child = json(path.join(packed, 'package.json'))
-      const [key, target] = Object.entries(pkg.llbot.native.targets).find(([, t]) => t.package === record.name)
+      const [key, target] = Object.entries(platformPackages(pkg)).find(([, t]) => t.package === record.name)
       const [os, cpu, libc] = key.split('-')
       assert.equal(child.name, record.name)
       assert.equal(child.version, pkg.version)
@@ -105,7 +106,6 @@ export function verifyPlatforms(output, pkg = json(path.join(root, 'package.json
 
 export function verifyMain(output, pkg = json(path.join(root, 'package.json'))) {
   assert.equal(pkg.publishConfig?.registry, registry)
-  assert.equal(pkg.llbot?.native?.registry, registry)
   const [record] = json(path.join(output, 'pack.json'))
   assert.equal(record.name, pkg.name)
   assert.equal(record.version, pkg.version)
@@ -159,7 +159,7 @@ async function main() {
     const staged = stagePlatformPackages()
     mkdirSync(output, { recursive: true })
     const records = []
-    for (const key of Object.keys(json(path.join(root, 'package.json')).llbot.native.targets)) {
+    for (const key of Object.keys(platformPackages(json(path.join(root, 'package.json'))))) {
       const [pack] = JSON.parse(npm(['pack', '--ignore-scripts', '--json', '--pack-destination', output], path.join(staged, key)))
       records.push({ name: pack.name, version: pack.version, filename: pack.filename, integrity: pack.integrity })
       console.log(`${pack.name}: ${(pack.size / 1024 / 1024).toFixed(2)} MiB`)
