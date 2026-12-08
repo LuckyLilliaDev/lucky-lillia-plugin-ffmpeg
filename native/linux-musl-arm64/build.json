@@ -2,24 +2,18 @@
   "schemaVersion": 1,
   "target": "linux-musl-arm64",
   "filename": "LuckyLillia.FFmpeg.node",
-  "sha256": "cf60c0ac9ac43b5c766a54b74f1174f326af53a69d0316b0d66a5e829d53a8cb",
+  "sha256": "79320ce3194a0709a0daeba5ee6baf96d4b6012874c52a28249f4c97bb813e27",
   "addonSourceSha256": "8270cbfb0b60a42f6d3a9bd388d55eaebcc4a2ca90374d78c0d24c009dda18e2",
   "ffmpegVersion": "8.0.git",
   "napiVersion": 8,
   "source": {
-    "kind": "verified-static-cache",
+    "kind": "git-submodule-with-patches",
     "upstream": {
       "url": "https://github.com/FFmpeg/FFmpeg.git",
       "commit": "9bfa1635aef08e777deaeeae15ff9a5ade412188",
       "tree": "3ce4e0fca93864e7bd517b95f91c1e9b5513328e"
     },
     "patches": [],
-    "compiledSource": {
-      "kind": "custom-snapshot",
-      "sha256": "ef348c4516d89d29f24f23d9210e75bef3ab85c1a6bd69d7415a500122f6f926",
-      "sourceTreeSha256": "679758ea78c023abb8a9e24045b3b2c6fef1a699545aa79bdcbcc5dc57c2b318"
-    },
-    "cacheReceiptSha256": "81138a36b20afe19471e9b46b6a5e376517ee2ea867ffb36667a522a7ad2edd1",
     "sourceTreeSha256": "679758ea78c023abb8a9e24045b3b2c6fef1a699545aa79bdcbcc5dc57c2b318",
     "fullSourceTreeSha256": "6235b79db0cfea8b4e91a415e2a9127faef8c11b5ca26129067121b52d41b0d5",
     "fullSourceFileCount": 10080,
@@ -28,7 +22,7 @@
       "tests/ref/fate/h264-conformance-cvmaqp2_sony_g"
     ]
   },
-  "componentConfigSha256": "2333f21f847e5b5be73fefe4f05b393ae1fa1bbefb4db1c7c5d190cee6c736c8",
+  "componentConfigSha256": "e05e6df146df6ec3c058eca4f4db6db65a0aef0703fb74ad42e26fecba8879e6",
   "silkSource": {
     "upstream": {
       "url": "https://github.com/kn007/silk-v3-decoder.git",
@@ -37,8 +31,8 @@
     "sourceTreeSha256": "ea860b2fbb857ddb386a6b3152bc5aafbca880a87356b42f4d6c8294fe873c85",
     "version": "1.0.9.6"
   },
-  "silkLibrarySha256": "594329c15dfb47cff56218cc7256266c170637c82d30d61fc76cebab2b5bc36b",
-  "silkRecipeSha256": "155c4f4af064482fb0a0c0b80e5f4eac64323ce65aa1b736839862a058818216",
+  "silkLibrarySha256": "23edefe978dbf2aa10ab109fda9c5614a1511ac41142b3e5c750c91b9f2fab81",
+  "silkRecipeSha256": "95e4464ca21c19b62ebe834be21b0931d9164adc774e76b52394880750409bdc",
   "compiler": "Zig 0.14.1 (Clang 19.1.7), WSL cross build",
   "dependencies": "pinned-static",
   "dynamicLibraries": [
@@ -49,6 +43,7 @@
     "LGPL-2.0-or-later",
     "Apache-2.0",
     "BSD-3-Clause",
+    "BSD-2-Clause",
     "Zlib",
     "BSD-3-Clause-Clear",
     "MIT",
@@ -90,6 +85,12 @@
       "version": "1.3.7",
       "sha256": "b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b",
       "url": "https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.xz"
+    },
+    {
+      "name": "dav1d",
+      "version": "1.5.5",
+      "sha256": "ca96b1d0ba3f01f55de7231d775892b64994ba061aaeeaaa4f662a390b3abf9e",
+      "url": "https://downloads.videolan.org/pub/videolan/dav1d/1.5.5/dav1d-1.5.5.tar.xz"
     },
     {
       "name": "node-headers",

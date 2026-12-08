@@ -6,6 +6,7 @@ case "$target" in
   linux-glibc-x64|linux-musl-x64) arch=x86_64; os=linux;;
   linux-glibc-arm64|linux-musl-arm64) arch=aarch64; os=linux;;
   macos-arm64) arch=aarch64; os=darwin;;
+  android-arm64) arch=aarch64; os=android;;
   *) exit 2;;
 esac
 work="$base/$target"
@@ -31,7 +32,7 @@ stage ffmpeg-configure
   # Zig's glibc compatibility symbol makes this deprecated BSD/Linux probe
   # succeed although modern Linux has no sys/sysctl.h. Linux CPU discovery
   # uses sched_getaffinity/sysconf, so disable only the generated sysctl probe.
-  if [ "$os" = linux ]; then sed -i 's/^#define HAVE_SYSCTL 1$/#define HAVE_SYSCTL 0/' config.h; fi
+  if [ "$os" = linux ] || [ "$os" = android ]; then sed -i 's/^#define HAVE_SYSCTL 1$/#define HAVE_SYSCTL 0/' config.h; fi
   stage ffmpeg-compile
   make -j"$JOBS"
   make install) > "$work/logs/ffmpeg.log" 2>&1

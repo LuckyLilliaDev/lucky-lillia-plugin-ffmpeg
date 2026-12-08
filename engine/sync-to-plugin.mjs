@@ -3,7 +3,7 @@ import { lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSy
 import path from 'node:path'
 
 const root = import.meta.dirname
-const targets = ['win-x64', 'macos-arm64', 'linux-glibc-x64', 'linux-glibc-arm64', 'linux-musl-x64', 'linux-musl-arm64']
+const targets = ['win-x64', 'macos-arm64', 'linux-glibc-x64', 'linux-glibc-arm64', 'linux-musl-x64', 'linux-musl-arm64', 'android-arm64']
 const filename = 'LuckyLillia.FFmpeg.node'
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 const sha256 = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)

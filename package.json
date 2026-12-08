@@ -1,6 +1,6 @@
 {
   "name": "@luckylillia-dev/plugin-ffmpeg",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "为 LuckyLillia 提供可选的音视频转码、媒体信息和缩略图服务",
   "author": "LuckyLilliaDev",
   "type": "module",
@@ -76,11 +76,12 @@
     }
   },
   "optionalDependencies": {
-    "@luckylillia-dev/plugin-ffmpeg-win32-x64": "1.1.4",
-    "@luckylillia-dev/plugin-ffmpeg-darwin-arm64": "1.1.4",
-    "@luckylillia-dev/plugin-ffmpeg-linux-x64-glibc": "1.1.4",
-    "@luckylillia-dev/plugin-ffmpeg-linux-arm64-glibc": "1.1.4",
-    "@luckylillia-dev/plugin-ffmpeg-linux-x64-musl": "1.1.4",
-    "@luckylillia-dev/plugin-ffmpeg-linux-arm64-musl": "1.1.4"
+    "@luckylillia-dev/plugin-ffmpeg-win32-x64": "1.1.5",
+    "@luckylillia-dev/plugin-ffmpeg-darwin-arm64": "1.1.5",
+    "@luckylillia-dev/plugin-ffmpeg-linux-x64-glibc": "1.1.5",
+    "@luckylillia-dev/plugin-ffmpeg-linux-arm64-glibc": "1.1.5",
+    "@luckylillia-dev/plugin-ffmpeg-linux-x64-musl": "1.1.5",
+    "@luckylillia-dev/plugin-ffmpeg-linux-arm64-musl": "1.1.5",
+    "@luckylillia-dev/plugin-ffmpeg-android-arm64": "1.1.5"
   }
 }

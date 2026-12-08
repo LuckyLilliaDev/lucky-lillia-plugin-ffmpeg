@@ -7,12 +7,32 @@ base=${FFMPEG_CROSS_WORK:-$repo/output/ffmpeg-cross-build}
 downloads=${FFMPEG_DOWNLOADS:-$repo/output/ffmpeg-downloads}
 export ZIG=${ZIG:-zig}
 export JOBS=${JOBS:-6}
+export ANDROID_API=${ANDROID_API:-28}
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || { echo 'Run these cross recipes on Linux x64 (WSL is supported)' >&2; exit 1; }
-ZIG=$(command -v "$ZIG")
-[[ "$("$ZIG" version)" == 0.14.1 ]] || { echo 'Zig 0.14.1 is required' >&2; exit 1; }
-export ZIG
-LLVM_NM=${LLVM_NM:-$(command -v llvm-nm || command -v llvm-nm-18)}
-LLVM_OBJDUMP=${LLVM_OBJDUMP:-$(command -v llvm-objdump || command -v llvm-objdump-18)}
+if [[ "${target:-}" == android-arm64 ]]; then
+  ANDROID_NDK_HOME=${ANDROID_NDK_HOME:-${ANDROID_NDK_ROOT:-${ANDROID_NDK_LATEST_HOME:-}}}
+  if [[ -z "$ANDROID_NDK_HOME" && -d /mnt/d/ProEnv/Android/SDK/ndk/28.2.13676358 ]]; then
+    ANDROID_NDK_HOME=/mnt/d/ProEnv/Android/SDK/ndk/28.2.13676358
+  fi
+  [[ -n "$ANDROID_NDK_HOME" && -d "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt" ]] || { echo 'ANDROID_NDK_HOME (Android NDK r28+) is required for android-arm64' >&2; exit 1; }
+  ANDROID_NDK_VERSION=$(awk -F' = ' '$1 == "Pkg.Revision" { print $2 }' "$ANDROID_NDK_HOME/source.properties" 2>/dev/null | tr -d '\r' || basename "$ANDROID_NDK_HOME")
+  export ANDROID_NDK_HOME ANDROID_NDK_VERSION
+  if [[ -x "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm" ]]; then
+    LLVM_NM=${LLVM_NM:-"$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm"}
+    LLVM_OBJDUMP=${LLVM_OBJDUMP:-"$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-objdump"}
+  else
+    LLVM_NM=${LLVM_NM:-$(command -v llvm-nm || command -v llvm-nm-18)}
+    LLVM_OBJDUMP=${LLVM_OBJDUMP:-$(command -v llvm-objdump || command -v llvm-objdump-18)}
+  fi
+else
+  if [[ -n "${target:-}" ]]; then
+    ZIG=$(command -v "$ZIG")
+    [[ "$("$ZIG" version)" == 0.14.1 ]] || { echo 'Zig 0.14.1 is required' >&2; exit 1; }
+    export ZIG
+  fi
+  LLVM_NM=${LLVM_NM:-$(command -v llvm-nm || command -v llvm-nm-18)}
+  LLVM_OBJDUMP=${LLVM_OBJDUMP:-$(command -v llvm-objdump || command -v llvm-objdump-18)}
+fi
 export LLVM_NM LLVM_OBJDUMP
 mkdir -p "$base" "$downloads"
 base=$(cd "$base" && pwd); downloads=$(cd "$downloads" && pwd)

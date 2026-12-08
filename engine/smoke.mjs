@@ -253,6 +253,13 @@ try {
   assert.equal(jpegInfo.size, (await readFile(jpeg)).length)
   const orientation = fileURLToPath(new URL('./fixtures/orientation.mp4', import.meta.url))
   assert.deepEqual(pngPixels(await native.thumbnail(orientation)).colors, ['red', 'green', 'blue', 'white'])
+  const av1 = fileURLToPath(new URL('./fixtures/av1.mp4', import.meta.url))
+  const av1Info = await native.probe(av1)
+  assert.equal(av1Info.width, 32)
+  assert.equal(av1Info.height, 24)
+  assert.ok(av1Info.duration >= 0.9 && av1Info.duration <= 1.1)
+  assert.deepEqual(pngPixels(await native.thumbnail(av1)), { width: 32, height: 24, colors: ['red', 'green', 'blue', 'white'] })
+  assert.deepEqual(pngPixels(await native.thumbnail(av1, { time: 0.4 })), { width: 32, height: 24, colors: ['red', 'green', 'blue', 'white'] })
   const rotated90 = fileURLToPath(new URL('./fixtures/rotate90.mp4', import.meta.url))
   assert.deepEqual(pngPixels(await native.thumbnail(rotated90)), { width: 24, height: 32, colors: ['green', 'white', 'red', 'blue'] })
   const rotations = [
@@ -284,7 +291,7 @@ try {
   assert.throws(() => native.decodeAudio('https://example.invalid/audio.wav'))
   assert.throws(() => native.encodeAudio(Buffer.alloc(3), path.join(directory, 'bad.wav'), { format: 'wav' }))
   await assert.rejects(native.encodeAudio(pcm, path.join(directory, 'bad.bin'), { format: 'invalid' }))
-  console.log(JSON.stringify({ version: native.version(), silkVersion: native.silkVersion(), formats: results, stereoPreserved: true, silkInteroperability: true, silkFramingAndTail: true, silkMultiFramePackets: [40, 60, 100, 'mixed'], video: info, concurrentJobs: concurrent.length, invalidInputsRejected: true, stillImageProbe: true, displayTransforms: [90, 180, 270, 'horizontal reflection'] }, null, 2))
+  console.log(JSON.stringify({ version: native.version(), silkVersion: native.silkVersion(), formats: results, stereoPreserved: true, silkInteroperability: true, silkFramingAndTail: true, silkMultiFramePackets: [40, 60, 100, 'mixed'], video: info, av1Thumbnail: true, concurrentJobs: concurrent.length, invalidInputsRejected: true, stillImageProbe: true, displayTransforms: [90, 180, 270, 'horizontal reflection'] }, null, 2))
 } finally {
   await rm(directory, { recursive: true, force: true })
 }

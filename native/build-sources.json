@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "addonSourceSha256": "8270cbfb0b60a42f6d3a9bd388d55eaebcc4a2ca90374d78c0d24c009dda18e2",
-  "componentConfigSha256": "2333f21f847e5b5be73fefe4f05b393ae1fa1bbefb4db1c7c5d190cee6c736c8",
+  "componentConfigSha256": "e05e6df146df6ec3c058eca4f4db6db65a0aef0703fb74ad42e26fecba8879e6",
   "ffmpegVersion": "8.0.git",
   "napiVersion": 8,
   "silkSource": {
@@ -33,6 +33,7 @@
     "linux-glibc-x64",
     "linux-glibc-arm64",
     "linux-musl-x64",
-    "linux-musl-arm64"
+    "linux-musl-arm64",
+    "android-arm64"
   ]
 }

@@ -46,7 +46,7 @@ const metadata = {
   compiler: process.env.FFMPEG_COMPILER,
   dependencies: process.env.FFMPEG_DEPS_KIND || 'pinned-static',
   dynamicLibraries: readFileSync(path.join(work, 'dynamic-libraries.txt'), 'utf8').trim().split(/\r?\n/),
-  licenses: ['LGPL-3.0-or-later', 'LGPL-2.0-or-later', 'Apache-2.0', 'BSD-3-Clause', 'Zlib', 'BSD-3-Clause-Clear', 'MIT'],
+  licenses: ['LGPL-3.0-or-later', 'LGPL-2.0-or-later', 'Apache-2.0', 'BSD-3-Clause', 'BSD-2-Clause', 'Zlib', 'BSD-3-Clause-Clear', 'MIT'],
   sources: pins,
 };
 writeFileSync(path.join(directory, 'build.json'), JSON.stringify(metadata, null, 2) + String.fromCharCode(10));

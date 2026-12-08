@@ -118,6 +118,16 @@ build_dependency() {
         make -j"$JOBS"
         make install
       fi
+    elif [[ "$name" == dav1d ]]; then
+      for tool in meson ninja; do command -v "$tool" >/dev/null || die "Missing tool: $tool"; done
+      cd "$work"
+      rm -rf "$dir"
+      meson setup "$(node_path "$dir")" "$(node_path "$src")" \
+        --prefix="$(node_path "$prefix")" --libdir=lib \
+        --default-library=static --buildtype=release \
+        -Denable_tools=false -Denable_tests=false -Denable_examples=false -Denable_docs=false "$@"
+      ninja -C "$(node_path "$dir")" -j"$JOBS"
+      ninja -C "$(node_path "$dir")" install
     else
       "$src/configure" --prefix="$prefix" --disable-shared --enable-static --with-pic "$@"
       make -j"$JOBS"
@@ -148,6 +158,7 @@ else
   build_dependency speex --disable-binaries --disable-examples --disable-oggtest
   build_dependency ogg
   build_dependency vorbis --disable-examples --disable-oggtest
+  build_dependency dav1d
 fi
 source_hash=$("$NODE" -p 'require(process.argv[1]).sourceTreeSha256' "$(node_path "$here/ffmpeg-source.json")")
 short_source_hash=${source_hash:0:16}
@@ -204,7 +215,7 @@ if [[ "$platform" == macos ]]; then "$STRIP" -x "$output/$filename"; else "$STRI
 case "$platform" in
   win)
     objdump -p "$output/$filename" | awk '/DLL Name:/ {print $3}' > "$work/dynamic-libraries.txt"
-    if grep -Ei '(^lib|avcodec|avformat|avutil|swresample|swscale|zlib)' "$work/dynamic-libraries.txt"; then die 'Unexpected DLL dependency'; fi ;;
+    if grep -Ei '(^lib|avcodec|avformat|avutil|swresample|swscale|zlib|dav1d)' "$work/dynamic-libraries.txt"; then die 'Unexpected DLL dependency'; fi ;;
   macos)
     otool -L "$output/$filename" | tail -n +2 > "$work/dynamic-libraries.txt"
     if grep -Ev '^[[:space:]]*(/usr/lib/|/System/Library/)' "$work/dynamic-libraries.txt"; then die 'Unexpected dynamic dependency'; fi ;;
@@ -225,7 +236,7 @@ cp "$work/silk/toolchain.txt" "$relink/source/silk-toolchain.txt"
 mkdir -p "$relink/source/silk-sdk"
 cp -R "$work/silk/source/." "$relink/source/silk-sdk/"
 if [[ -f "$work/reused-libav-cache.json" ]]; then cp "$work/reused-libav-cache.json" "$relink/"; fi
-for lib in libz.a libmp3lame.a libopencore-amrnb.a libopencore-amrwb.a libspeex.a libogg.a libvorbis.a libvorbisenc.a; do cp "$prefix/lib/$lib" "$relink/lib/"; done
+for lib in libz.a libmp3lame.a libopencore-amrnb.a libopencore-amrwb.a libspeex.a libogg.a libvorbis.a libvorbisenc.a libdav1d.a; do cp "$prefix/lib/$lib" "$relink/lib/"; done
 cp "$work/addon.cc" "$here/build.sh" "$work/components.txt" "$here/sources.tsv" "$here/README.md" "$work/ffmpeg-source.json" "$here/prepare-source.mjs" "$relink/source/"
 cp "$here/write-build.mjs" "$here/libav-cache.mjs" "$relink/source/"
 mkdir -p "$relink/licenses"

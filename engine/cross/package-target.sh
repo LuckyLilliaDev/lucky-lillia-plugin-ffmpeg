@@ -10,13 +10,21 @@ if [ "$target" = macos-arm64 ]; then
   "$LLVM_OBJDUMP" --macho --dylibs-used "$work/LuckyLillia.FFmpeg.node" | tail -n +2 | awk -v self="$work/LuckyLillia.FFmpeg.node" '$1 != self {print $1}' > "$work/dynamic-libraries.txt"
   if grep -Ev '^(/usr/lib/|/System/Library/)' "$work/dynamic-libraries.txt"; then echo 'Unexpected dynamic dependency' >&2; exit 1; fi
   "$LLVM_OBJDUMP" --macho --private-headers --dylibs-used "$work/LuckyLillia.FFmpeg.node" > "$work/logs/binary-inspection.txt"
+elif [ "$target" = android-arm64 ]; then
+  readelf -d "$work/LuckyLillia.FFmpeg.node" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p' > "$work/dynamic-libraries.txt"
+  if grep -Ev '^(libc\.so|libm\.so|libdl\.so|liblog\.so)$' "$work/dynamic-libraries.txt"; then echo 'Unexpected dynamic dependency' >&2; exit 1; fi
+  readelf -h -d -l -V "$work/LuckyLillia.FFmpeg.node" > "$work/logs/binary-inspection.txt"
 else
   readelf -d "$work/LuckyLillia.FFmpeg.node" | sed -n 's/.*Shared library: \[\(.*\)\]/\1/p' > "$work/dynamic-libraries.txt"
   if grep -Ev '^(libc\.so(\.6)?|libm\.so\.6|libpthread\.so\.0|libdl\.so\.2|librt\.so\.1|ld-linux[^/]*|libc\.musl-[^/]+\.so\.1)$' "$work/dynamic-libraries.txt"; then echo 'Unexpected dynamic dependency' >&2; exit 1; fi
   readelf -h -d -V "$work/LuckyLillia.FFmpeg.node" > "$work/logs/binary-inspection.txt"
 fi
 cp "$work/LuckyLillia.FFmpeg.node" "$output/"
-SILK_LIBRARY="$work/install/lib/libSKP_SILK_SDK.a" FFMPEG_COMPILER='Zig 0.14.1 (Clang 19.1.7), WSL cross build' FFMPEG_DEPS_KIND=pinned-static \
+compiler='Zig 0.14.1 (Clang 19.1.7), WSL cross build'
+if [ -f "$work/compiler-info.txt" ]; then
+  compiler=$(cat "$work/compiler-info.txt")
+fi
+SILK_LIBRARY="$work/install/lib/libSKP_SILK_SDK.a" FFMPEG_COMPILER="$compiler" FFMPEG_DEPS_KIND=pinned-static \
   node "$repo/write-build.mjs" "$target" "$output" "$work"
 node "$cross_here/write-cross-metadata.mjs" "$target" "$output" "$work"
 cp "$work/addon.o" "$work/addon-source-sha256.txt" "$work/relink/"

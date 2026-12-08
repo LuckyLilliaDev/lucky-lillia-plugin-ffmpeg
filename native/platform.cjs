@@ -9,7 +9,9 @@ function platformPackages(pkg) {
   return Object.fromEntries(targets.map(directory => {
     const parts = directory.split('-')
     const key = parts[0] === 'win' ? 'win32-' + parts[1]
-      : parts[0] === 'macos' ? 'darwin-' + parts[1] : `linux-${parts[2]}-${parts[1]}`
+      : parts[0] === 'macos' ? 'darwin-' + parts[1]
+      : parts[0] === 'android' ? 'android-' + parts[1]
+      : `linux-${parts[2]}-${parts[1]}`
     return [key, { package: pkg.name + '-' + key, directory }]
   }).filter(([, target]) => Object.hasOwn(pkg.optionalDependencies || {}, target.package)))
 }

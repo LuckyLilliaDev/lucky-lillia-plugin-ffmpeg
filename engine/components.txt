@@ -21,10 +21,11 @@
 --enable-libmp3lame
 --enable-libspeex
 --enable-libvorbis
+--enable-libdav1d
 --enable-decoder=libopencore_amrnb,libopencore_amrwb,libspeex
 --enable-decoder=pcm_s16le,pcm_s16be,pcm_u8,pcm_f32le
 --enable-decoder=mp3,mp3float,aac,aac_fixed,flac,opus,vorbis,wmav1,wmav2
---enable-decoder=h264,hevc,vp8,vp9,av1,mpeg4,mjpeg,png,gif,webp,bmp
+--enable-decoder=h264,hevc,vp8,vp9,libdav1d,mpeg4,mjpeg,png,gif,webp,bmp
 --enable-encoder=pcm_s16le,png,flac,aac,wmav2,libmp3lame,libopencore_amrnb,libspeex,libvorbis
 --enable-demuxer=pcm_s16le,pcm_s16be,pcm_f32le,wav,mp3,aac,flac,ogg,amr,asf
 --enable-demuxer=mov,matroska,avi,flv,mpegts,image2,image2pipe,png_pipe,jpeg_pipe,bmp_pipe,webp_pipe,gif

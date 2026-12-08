@@ -22,6 +22,7 @@ const entries = [
   ['speex', 'speex-1.2.1/COPYING', 'Speex-BSD.txt'],
   ['ogg', 'libogg-1.3.5/COPYING', 'Ogg-BSD.txt'],
   ['vorbis', 'libvorbis-1.3.7/COPYING', 'Vorbis-BSD.txt'],
+  ['dav1d', 'dav1d-1.5.5/COPYING', 'dav1d-BSD-2-Clause.txt'],
   ['zlib', 'zlib-1.3.1/LICENSE', 'Zlib.txt'],
 ];
 for (const [name, member, output] of entries) {

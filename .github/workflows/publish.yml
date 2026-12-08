@@ -28,7 +28,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           release=$(node -p "require('./engine/prebuilt.json').release")
-          for target in win-x64 macos-arm64 linux-glibc-x64 linux-glibc-arm64 linux-musl-x64 linux-musl-arm64; do
+          for target in win-x64 macos-arm64 linux-glibc-x64 linux-glibc-arm64 linux-musl-x64 linux-musl-arm64 android-arm64; do
             gh release download "$release" -R "$GITHUB_REPOSITORY" -p "LuckyLillia.FFmpeg-$target.node" -O "native/$target/LuckyLillia.FFmpeg.node"
           done
       - name: Use pinned npm for platform selection
@@ -78,6 +78,9 @@ jobs:
             runner: ubuntu-24.04-arm
             kind: musl
             image: node:22.22.2-alpine
+          - target: android-arm64
+            runner: ubuntu-24.04
+            kind: android
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     defaults:
@@ -89,7 +92,7 @@ jobs:
           persist-credentials: false
           submodules: recursive
       - uses: actions/setup-node@v4
-        if: matrix.kind == 'windows' || matrix.kind == 'macos'
+        if: matrix.kind == 'windows' || matrix.kind == 'macos' || matrix.kind == 'android'
         with:
           node-version: 22.22.2
       - uses: actions/cache@v4
@@ -105,6 +108,8 @@ jobs:
             make nasm curl tar diffutils
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-meson
+            mingw-w64-ucrt-x86_64-ninja
       - name: Build and test Windows
         if: matrix.kind == 'windows'
         shell: msys2 {0}
@@ -113,7 +118,7 @@ jobs:
           node smoke.mjs artifacts/win-x64/LuckyLillia.FFmpeg.node
       - name: Install macOS build tools
         if: matrix.kind == 'macos'
-        run: brew install pkgconf nasm
+        run: brew install pkgconf nasm meson ninja
       - name: Build and test macOS
         if: matrix.kind == 'macos'
         env:
@@ -133,10 +138,10 @@ jobs:
           docker run --rm -v "$PWD:/work" -w /work/engine \
             -e BUILD_KIND -e BUILD_TARGET -e JOBS=4 "$BUILD_IMAGE" sh -ec '
               if [ "$BUILD_KIND" = musl ]; then
-                apk add --no-cache git bash build-base pkgconf nasm curl tar xz perl linux-headers binutils
+                apk add --no-cache git bash build-base pkgconf nasm meson samurai curl tar xz perl linux-headers binutils
               else
                 apt-get update
-                apt-get install -y --no-install-recommends git build-essential pkg-config nasm curl xz-utils perl
+                apt-get install -y --no-install-recommends git build-essential pkg-config nasm meson ninja-build curl xz-utils perl
               fi
               git config --global --add safe.directory /work
               git config --global --add safe.directory /work/engine/ffmpeg
@@ -144,6 +149,18 @@ jobs:
               bash build.sh --target "$BUILD_TARGET"
               node smoke.mjs "artifacts/$BUILD_TARGET/LuckyLillia.FFmpeg.node"
             '
+      - name: Build Android ARM64
+        if: matrix.kind == 'android'
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+          ANDROID_API: '28'
+          JOBS: '4'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends meson ninja-build pkg-config
+          bash cross-build.sh android-arm64
+          mkdir -p output/ffmpeg-native/android-arm64
+          cp output/ffmpeg-cross-build/ffmpeg-relink-android-arm64.tar.gz output/ffmpeg-native/android-arm64/
       - uses: actions/upload-artifact@v4
         with:
           name: ffmpeg-native-${{ matrix.target }}
@@ -217,7 +234,7 @@ jobs:
           node scripts/platform-packages.mjs pack output/distribution
           node test/platform-packages.mjs output/distribution
           node test/npm-platform-selection.mjs output/distribution
-          for target in win-x64 macos-arm64 linux-glibc-x64 linux-glibc-arm64 linux-musl-x64 linux-musl-arm64; do
+          for target in win-x64 macos-arm64 linux-glibc-x64 linux-glibc-arm64 linux-musl-x64 linux-musl-arm64 android-arm64; do
             test -s "output/distribution/relink/ffmpeg-relink-$target.tar.gz"
           done
           test -s output/distribution/source/ffmpeg-corresponding-source.tar.gz
