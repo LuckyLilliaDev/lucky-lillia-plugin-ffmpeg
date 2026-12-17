@@ -1,6 +1,7 @@
 import { Service } from '@luckylillia-dev/plugin-sdk'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
+import * as harnessTools from './tools.js'
 
 export const name = 'ffmpeg'
 
@@ -37,4 +38,6 @@ export function apply(ctx) {
   }
 
   ctx.plugin(FFmpegService)
+  // AI tools for the Harness plugin, when it is installed
+  ctx.plugin(harnessTools)
 }

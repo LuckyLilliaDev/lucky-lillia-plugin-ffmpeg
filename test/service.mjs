@@ -129,6 +129,7 @@ try {
   copyFileSync(path.join(root, 'package.json'), path.join(reloadRoot, 'package.json'))
   copyFileSync(path.join(root, 'native/platform.cjs'), path.join(reloadRoot, 'native/platform.cjs'))
   copyFileSync(entry, path.join(reloadRoot, 'lib/index.js'))
+  copyFileSync(path.join(root, 'lib/tools.js'), path.join(reloadRoot, 'lib/tools.js'))
   copyFileSync(verified.file, path.join(reloadTarget, verified.metadata.filename))
   writeFileSync(path.join(reloadTarget, 'build.json'), JSON.stringify(verified.metadata))
   const loaderSource = readFileSync(path.join(root, 'native/loader.cjs'), 'utf8')
@@ -157,6 +158,7 @@ try {
     copyFileSync(path.join(root, 'package.json'), path.join(fixture, 'package.json'))
     copyFileSync(path.join(root, 'native/platform.cjs'), path.join(nativeDirectory, 'platform.cjs'))
     copyFileSync(entry, path.join(fixture, 'lib/index.js'))
+    copyFileSync(path.join(root, 'lib/tools.js'), path.join(fixture, 'lib/tools.js'))
     copyFileSync(path.join(root, 'native/loader.cjs'), path.join(nativeDirectory, 'loader.cjs'))
     const metadata = { ...verified.metadata }
     if (failure === 'corrupt-hash') {
