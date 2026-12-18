@@ -18,7 +18,8 @@
     "README.md",
     "native/platform.cjs",
     "native/loader.cjs",
-    "native/licenses"
+    "native/licenses",
+    "assets"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -76,7 +77,8 @@
       "labels": {
         "ffmpeg": "FFmpeg 媒体服务"
       }
-    }
+    },
+    "icon": "assets/icon.svg"
   },
   "optionalDependencies": {
     "@luckylillia-dev/plugin-ffmpeg-win32-x64": "1.1.5",
